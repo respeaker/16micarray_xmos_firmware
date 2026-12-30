@@ -1,0 +1,19 @@
+/deps/
+/.work/
+/build/
+/sim/
+/bin/
+__pycache__/
+*.wav
+.ruff_cache/
+/build_update/
+/build_update96k/
+/build_update48k/
+/sim96k/
+/sim48k/
+/sim96/
+.DS_Store
+
+# Local development and hardware validation
+/tests/
+/tools/

@@ -1,0 +1,11 @@
+lib_adat v2.0.1 d463daef6d0ec54951ee46f45029d0012aa2a112
+lib_dfu v2.1.0 16dbcdab4d6d643cba221699ecb65a0ae2d52db4
+lib_locks v2.4.0 cdfd38064c1f1af43825c17606aa0850b707cb05
+lib_logging v3.4.0 f096e830b30fc1fa5ec58cdc237f675bd439e8f6
+lib_mic_array v7.2.0 6b8bf29cca281b543a75f9f824f9c70ae3f2007b
+lib_spdif v7.0.0 4b443bcbab51ca4fdbd0b670f3e2ade7d4b332c9
+lib_sw_pll v2.4.1 e02a4a78b787b67183837fadff4c9c8ac47d78ed
+lib_xassert v4.3.2 54964d9373bf4b5dc132e3f24b49ebe40cfdfc8f
+lib_xcore_math v3.0.1 9d9997ef464a9bb9801fa5f527f61b19cf6cfed6
+lib_xua v5.5.0 760aae795775111200fcc2687df90a45c2474e55
+lib_xud v4.0.1 7683d50c9d78f820aeaebeb3c29812c39104f444
