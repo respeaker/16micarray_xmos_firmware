@@ -17,6 +17,21 @@ Each image has a fixed sample rate. To switch rates, install the other image ove
 
 The [prebuilt upgrade images](firmwares/) work with `dfu-util` 0.11. Use the **target** sample rate to choose the file. The factory image `16_Mic_Array.bin` is for initial programming. Never send it over USB DFU.
 
+## Hardware design
+
+[16 Mic Array v0.1](hardware/EasyEDA-Pro/16%20Mic%20Array%20v0.1) includes an eight-sheet schematic and a four-layer PCB layout for EasyEDA Pro. Download the entire project folder and open `16 Mic Array v0.1.eprj3`. Start with the top-level schematic of the same name. The schematic and PCB layout are available under [CERN-OHL-P-2.0](hardware/LICENSE.txt).
+
+![16 Mic Array v0.1 bare PCB, front and back](docs/pcb-v0.1.png)
+
+*The bare PCB is shown from the sound inlet side (left) and the component side (right). The 16 gold rings on the back are the microphone ground pads around the sound ports.*
+
+| Component | Part number | Specifications |
+| --- | --- | --- |
+| Audio processor / DSP (U9) | [XMOS XU316-1024-QF60B-C24](https://datasheet.lcsc.com/datasheet/pdf/e0bab2936fdf2954518a1900c0748604.pdf?productCode=C6036851) | 16 logical cores across two xCORE tiles, 600 MHz, 1 MB SRAM. Converts 16 PDM channels to PCM and streams them over USB. |
+| 16 MEMS microphones (M01–M16) | [MEMSensing MSM261DDB019](https://atta.szlcsc.com/upload/public/pdf/source/20250928/6C58538E2EEAA0003D9AE91B1B99DF1A.pdf#page=5) | Omnidirectional, bottom-port PDM. Typical SNR **66 dB(A)** over a 20 kHz bandwidth. Sensitivity **−26 ± 1 dBFS** at 1 kHz and 94 dB SPL. |
+| PDM clock buffer (U11) | [TI CDCLVC1108PWR](https://www.ti.com/lit/ds/symlink/cdclvc1108.pdf) | 3.3 V LVCMOS, 1 input and 8 outputs, up to 250 MHz. Maximum output skew is 50 ps with equal loads. Each output clocks one microphone pair at **3.072 MHz**. |
+
+
 ## Requirements
 
 - **Array** — Connect one array to a USB 2.0 High Speed port with a data cable. The array must boot from flash with USB Device Firmware Upgrade (DFU) support.
@@ -84,6 +99,6 @@ The XU316 uses a 3.072 MHz clock to read 16 microphones over eight PDM data line
 
 ## License
 
-Original code and documentation in this repository are available under the [MIT License](LICENSE). Third-party components retain their own licenses.
-
-XMOS software and its derivatives are subject to the [XMOS Public Licence, Version 1](XMOS-LICENSE.rst). The XMOS source revisions used by the firmware are listed in [deps.lock](deps.lock). [build.sh](build.sh) retrieves them from [XMOS on GitHub](https://github.com/xmos) into `deps/`.
+- The original [schematic and PCB layout](hardware/) are licensed under the [CERN Open Hardware Licence Version 2 – Permissive](hardware/LICENSE.txt).
+- Original firmware code and documentation are licensed under the [MIT License](LICENSE). Third-party components retain their own licenses.
+- XMOS software and its derivatives are subject to the [XMOS Public Licence, Version 1](XMOS-LICENSE.rst). The XMOS source revisions used by the firmware are listed in [deps.lock](deps.lock). [build.sh](build.sh) retrieves them from [XMOS on GitHub](https://github.com/xmos) into `deps/`.

@@ -17,6 +17,20 @@
 
 可用 `dfu-util` 0.11 直接写入[预编译升级镜像](firmwares/)。按**目标采样率**选择文件。工厂镜像 `16_Mic_Array.bin` 用于首次烧录，请勿通过 USB DFU 写入。
 
+## 硬件设计
+
+[16 Mic Array v0.1](hardware/EasyEDA-Pro/16%20Mic%20Array%20v0.1) 包含嘉立创 EDA 专业版的 8 页原理图和四层 PCB 布局。下载完整工程目录，用专业版打开 `16 Mic Array v0.1.eprj3`。从同名总图进入各子页。原理图和 PCB 布局采用 [CERN-OHL-P-2.0](hardware/LICENSE.txt) 许可证。
+
+![16 Mic Array v0.1 裸板正反面渲染图](docs/pcb-v0.1.png)
+
+*左图为裸板进声面，右图为元件面。背面的 16 个金色圆环是声孔周围的麦克风接地焊盘。*
+
+| 器件 | 型号 | 主要参数 |
+| --- | --- | --- |
+| 音频处理器 / DSP（U9） | [XMOS XU316-1024-QF60B-C24](https://datasheet.lcsc.com/datasheet/pdf/e0bab2936fdf2954518a1900c0748604.pdf?productCode=C6036851) | 2 个 xCORE Tile，共 16 个逻辑核心，主频 600 MHz，片上 SRAM 1 MB。将 16 路 PDM 信号转换为 PCM 并通过 USB 传输。 |
+| 16 颗 MEMS 麦克风（M01–M16） | [敏芯微 MSM261DDB019](https://atta.szlcsc.com/upload/public/pdf/source/20250928/6C58538E2EEAA0003D9AE91B1B99DF1A.pdf#page=5) | 全向、底部进声、PDM 输出。20 kHz 带宽下的典型信噪比（SNR）为 **66 dB(A)**，在 1 kHz、94 dB SPL 下的灵敏度为 **−26 ± 1 dBFS**。 |
+| PDM 时钟缓冲器（U11） | [TI CDCLVC1108PWR](https://www.ti.com/lit/ds/symlink/cdclvc1108.pdf) | 3.3 V LVCMOS，1 路输入、8 路输出，最高 250 MHz。各路负载相同时，输出间偏斜最大为 50 ps。板上每路输出为一对麦克风提供 **3.072 MHz** 时钟。 |
+
 ## 使用条件
 
 - **阵列** — 使用数据线将一块阵列连接到 USB 2.0 High Speed 端口。阵列需从 Flash 启动并支持 USB 固件升级（DFU）。
@@ -84,6 +98,6 @@ XU316 使用 3.072 MHz 的 PDM 时钟，通过 8 根数据线读取 16 个麦克
 
 ## 许可
 
-本仓库的原创代码和文档采用 [MIT 许可证](LICENSE)。第三方组件沿用各自的许可证。
-
-XMOS 软件及其衍生部分适用 [XMOS Public Licence, Version 1](XMOS-LICENSE.rst)。固件使用的 XMOS 源码版本见 [deps.lock](deps.lock)。[build.sh](build.sh) 会从 [XMOS 的 GitHub 仓库](https://github.com/xmos) 下载对应源码到 `deps/`。
+- 原创[原理图和 PCB 布局](hardware/)采用 [CERN 开放硬件许可证第 2 版（宽松型）](hardware/LICENSE.txt)。
+- 原创固件代码和文档采用 [MIT 许可证](LICENSE)。第三方组件沿用各自的许可证。
+- XMOS 软件及其衍生部分适用 [XMOS Public Licence, Version 1](XMOS-LICENSE.rst)。固件使用的 XMOS 源码版本见 [deps.lock](deps.lock)。[build.sh](build.sh) 会从 [XMOS 的 GitHub 仓库](https://github.com/xmos) 下载对应源码到 `deps/`。

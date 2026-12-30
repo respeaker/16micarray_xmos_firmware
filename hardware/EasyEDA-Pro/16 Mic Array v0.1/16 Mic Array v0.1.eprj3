@@ -1,0 +1,266 @@
+{
+  "name": "16 Mic Array v0.1",
+  "owner_uuid": "00000000000000000000000000000000",
+  "creator_uuid": "00000000000000000000000000000000",
+  "created_at": "2026-11-22 22:09:18",
+  "updated_at": "2026-11-22 22:09:18",
+  "modifier_uuid": "00000000000000000000000000000000",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "30a680e91cab955e",
+  "branch_uuid": "",
+  "pcb_count": 1,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "3e4e5d87c113e90e": {
+        "uuid": "3e4e5d87c113e90e",
+        "title": "P12",
+        "zIndex": 2
+      }
+    },
+    "schematics": {
+      "960958cbc05028ba": {
+        "uuid": "960958cbc05028ba",
+        "name": "Clocks",
+        "board": "",
+        "source": "",
+        "version": "1795362009377",
+        "updateTime": 1795362009377
+      },
+      "781b0c39fb23a086": {
+        "uuid": "781b0c39fb23a086",
+        "name": "Mic_Array_A",
+        "board": "",
+        "source": "",
+        "version": "1795362009377",
+        "updateTime": 1795362009377
+      },
+      "940af6262e155680": {
+        "uuid": "940af6262e155680",
+        "name": "Mic_Array_B",
+        "board": "",
+        "source": "",
+        "version": "1795362009377",
+        "updateTime": 1795362009377
+      },
+      "b2a9af641cf2bf63": {
+        "uuid": "b2a9af641cf2bf63",
+        "name": "Power",
+        "board": "",
+        "source": "",
+        "version": "1795362009377",
+        "updateTime": 1795362009377
+      },
+      "3c810a1544706db5": {
+        "uuid": "3c810a1544706db5",
+        "name": "Sequence_Reset",
+        "board": "",
+        "source": "",
+        "version": "1795362009377",
+        "updateTime": 1795362009377
+      },
+      "240b9c508235f5e1": {
+        "uuid": "240b9c508235f5e1",
+        "name": "USB_Input",
+        "board": "",
+        "source": "",
+        "version": "1795362009377",
+        "updateTime": 1795362009377
+      },
+      "be9c99ebf69a3a82": {
+        "uuid": "be9c99ebf69a3a82",
+        "name": "XMOS_Flash",
+        "board": "",
+        "source": "",
+        "version": "1795362009377",
+        "updateTime": 1795362009377
+      },
+      "8c564cbaeefecb7a": {
+        "uuid": "8c564cbaeefecb7a",
+        "name": "16 Mic Array v0.1",
+        "board": "",
+        "source": "",
+        "version": "1795362009377",
+        "updateTime": 1795362009377
+      }
+    },
+    "sheets": {
+      "9e364700c984f124": {
+        "uuid": "9e364700c984f124",
+        "title": "Clocks",
+        "schematic_uuid": "960958cbc05028ba",
+        "zIndex": 4,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795359914895
+      },
+      "e98944c2045546cf": {
+        "uuid": "e98944c2045546cf",
+        "title": "Mic_Array_A",
+        "schematic_uuid": "781b0c39fb23a086",
+        "zIndex": 6,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795359914895
+      },
+      "8fa31840ba825b92": {
+        "uuid": "8fa31840ba825b92",
+        "title": "Mic_Array_B",
+        "schematic_uuid": "940af6262e155680",
+        "zIndex": 2,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795359914895
+      },
+      "bbbca101b360e299": {
+        "uuid": "bbbca101b360e299",
+        "title": "Power",
+        "schematic_uuid": "b2a9af641cf2bf63",
+        "zIndex": 3,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795359914895
+      },
+      "3fdc6001a068d82e": {
+        "uuid": "3fdc6001a068d82e",
+        "title": "Sequence_Reset",
+        "schematic_uuid": "3c810a1544706db5",
+        "zIndex": 8,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795359914895
+      },
+      "07dc7dde94c1bf76": {
+        "uuid": "07dc7dde94c1bf76",
+        "title": "USB_Input",
+        "schematic_uuid": "240b9c508235f5e1",
+        "zIndex": 5,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795359914895
+      },
+      "30968987fbc1647d": {
+        "uuid": "30968987fbc1647d",
+        "title": "XMOS_Flash",
+        "schematic_uuid": "be9c99ebf69a3a82",
+        "zIndex": 1,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795359914895
+      },
+      "2ef9ed7773e0c42f": {
+        "uuid": "2ef9ed7773e0c42f",
+        "title": "16 Mic Array v0.1",
+        "schematic_uuid": "8c564cbaeefecb7a",
+        "zIndex": 7,
+        "source": "",
+        "version": "1795360019309",
+        "updateTime": 1795360019309
+      }
+    },
+    "pcbs": {
+      "52caa9452ee66dee": {
+        "uuid": "52caa9452ee66dee",
+        "title": "16 Mic Array v0.1",
+        "board": "3e4e5d87c113e90e",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1796562523355",
+        "updateTime": 1796562523355
+      }
+    },
+    "panels": {},
+    "blockSymbols": {
+      "745c252329e58655": {
+        "uuid": "745c252329e58655",
+        "title": "Clocks",
+        "docType": 17,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795360019309
+      },
+      "dac58046b40276a4": {
+        "uuid": "dac58046b40276a4",
+        "title": "Mic_Array_A",
+        "docType": 17,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795360019309
+      },
+      "896ccae45c190365": {
+        "uuid": "896ccae45c190365",
+        "title": "Mic_Array_B",
+        "docType": 17,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795360019309
+      },
+      "a3eb26372279139d": {
+        "uuid": "a3eb26372279139d",
+        "title": "Power",
+        "docType": 17,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795360019309
+      },
+      "d5b10261bb55c66b": {
+        "uuid": "d5b10261bb55c66b",
+        "title": "Sequence_Reset",
+        "docType": 17,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795360019309
+      },
+      "04623de9f37b7240": {
+        "uuid": "04623de9f37b7240",
+        "title": "USB_Input",
+        "docType": 17,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795360019309
+      },
+      "aeaf223e2c03f060": {
+        "uuid": "aeaf223e2c03f060",
+        "title": "XMOS_Flash",
+        "docType": 17,
+        "source": "",
+        "version": "1795359914895",
+        "updateTime": 1795360019309
+      }
+    },
+    "owner": {
+      "uuid": "00000000000000000000000000000000"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "30a680e91cab955e",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  }
+}
