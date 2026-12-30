@@ -10,54 +10,43 @@ Firmware **v0.0.3** streams 16 separate channels of signed 32-bit PCM from the *
 
 Each image has a fixed sample rate. To switch rates, install the other image over USB.
 
-| Sample rate | USB device name | VID:PID | Build output |
-| --- | --- | --- | --- |
-| 96 kHz | `16 Mic Array(96K)` | `2886:0201` | `bin/96k/` |
-| 48 kHz | `16 Mic Array(48K)` | `2886:0202` | `bin/48k/` |
+| Sample rate | USB device name | VID:PID | Build output | DFU upgrade BIN |
+| --- | --- | --- | --- | --- |
+| 96 kHz | `16 Mic Array(96K)` | `2886:0201` | `bin/96k/` | [v0.0.3 · 64 KiB](firmwares/16_Mic_Array_96k_v0.0.3_upgrade.bin) |
+| 48 kHz | `16 Mic Array(48K)` | `2886:0202` | `bin/48k/` | [v0.0.3 · 64 KiB](firmwares/16_Mic_Array_48k_v0.0.3_upgrade.bin) |
+
+The [prebuilt upgrade images](firmwares/) work with `dfu-util` 0.11. Use the **target** sample rate to choose the file. The factory image `16_Mic_Array.bin` is for initial programming. Never send it over USB DFU.
 
 ## Requirements
 
-- **Array** — Connect one 16 Mic Array to a USB 2.0 High Speed port with a data cable. Keep power stable during updates.
-- **Build** — XMOS XTC 15.3.1, CMake 3.21+, Make, Git, Bash, `shasum` and `dfu-suffix` from dfu-util. If XTC is outside its default macOS location, set `XTC_ENV` to the path of `SetEnv.sh`.
-- **USB update** — Use `dfu-util` 0.11 with an array that boots from flash and supports USB Device Firmware Upgrade (DFU). For a blank board, see [First installation with XTAG](#first-installation-with-xtag).
+- **Array** — Connect one array to a USB 2.0 High Speed port with a data cable. The array must boot from flash with USB Device Firmware Upgrade (DFU) support.
+- **USB update** — Install `dfu-util` 0.11 and `shasum`. On macOS, run `brew install dfu-util` to install the DFU tools.
 
 ## Quick start
 
-### 1. Build the firmware
+### 1. Check the array and firmware
 
-Run either command from the repository root. If you already have a firmware package with the matching output directory, skip to step 2.
+Close recording apps. From the repository root, list the devices and verify both downloads against [SHA256SUMS](firmwares/SHA256SUMS).
 
 ```sh
-SAMPLE_RATE=96000 ./build.sh
-SAMPLE_RATE=48000 ./build.sh
+dfu-util -l
+(cd firmwares && shasum -a 256 -c SHA256SUMS)
 ```
 
-[build.sh](build.sh) defaults to 48 kHz. It fetches [pinned dependencies](deps.lock) and generates the XTAG image (`.xe`), flash images (`.bin`), USB updates (`.dfu`) and checksums without writing to the board. The optional `test` argument requires a separate local test suite.
+Continue when both files report `OK` and exactly one array appears. Note its **current** VID:PID. If it differs from both entries above, check the board and firmware version before proceeding.
 
 ### 2. Update over USB
 
-Close recording apps and run `dfu-util -l`. Confirm that exactly one array appears and note its **current** VID:PID. Use a trusted firmware package. Enter the **target** directory and verify its checksums before writing.
+For example, to **switch from 48 to 96 kHz**, select the current 48 kHz device (`2886:0202`) and send the 96 kHz upgrade BIN. Keep USB and power connected until the array restarts.
 
 ```sh
-cd bin/96k   # Use bin/48k for a 48 kHz target
-shasum -a 256 -c SHA256SUMS
-```
-
-If every file reports `OK`, choose the file for the current device. The suffix must match the device **before** the update.
-
-| Current VID:PID | Target 96 kHz | Target 48 kHz |
-| --- | --- | --- |
-| `2886:0201` (96 kHz) | `16_Mic_Array_upgrade.dfu` | `16_Mic_Array_from_96k.dfu` |
-| `2886:0202` (48 kHz) | `16_Mic_Array_from_48k.dfu` | `16_Mic_Array_upgrade.dfu` |
-
-For example, to **switch from 48 to 96 kHz**, run this from `bin/96k/`. For other combinations, replace both IDs after `-d` with the current VID:PID and use the filename from the table. Keep USB connected while the array restarts.
-
-```sh
-dfu-util -d 2886:0202,2886:0202 -a 0 -E 3 -D 16_Mic_Array_from_48k.dfu -R
+dfu-util -d 2886:0202,2886:0202 -a 0 -E 3 -D firmwares/16_Mic_Array_96k_v0.0.3_upgrade.bin -R
 dfu-util -l
 ```
 
-Check for `ver=0003` and the target VID:PID. Power-cycle the array and check again. Use only `.dfu` files for USB updates.
+For an array currently running at 96 kHz, use `-d 2886:0201,2886:0201`. To install 48 kHz, use `-D firmwares/16_Mic_Array_48k_v0.0.3_upgrade.bin`. After the restart, check for `ver=0003` and the **target** VID:PID.
+
+**BIN or DFU?** A raw upgrade BIN has no [DFU suffix](https://dfu-util.sourceforge.net/dfu-suffix.1.html). With these files, `dfu-util` 0.11 may warn about an invalid suffix signature and continue. The build also produces `.dfu` files with a 16-byte suffix for device matching and CRC verification. For example, `bin/96k/16_Mic_Array_from_48k.dfu` contains the 96 kHz upgrade payload and the ID of the current 48 kHz device. The host removes the suffix before transfer.
 
 ### 3. Record all 16 channels
 
@@ -67,20 +56,18 @@ Select the array in a multichannel recorder and use the firmware’s sample rate
 arecord -D hw:2,0 -f S32_LE -c 16 -r 96000 -d 10 -t wav sample.wav
 ```
 
-## First installation with XTAG
+## Build from source
 
-Start in the repository root with the image from step 1. Connect an XTAG adapter to the **1.8 V xSYS2** header (J2) and the USB cable to J1. In an XTC shell, confirm that `xrun -l` lists the XU316, then test the image in RAM. For 48 kHz, replace `bin/96k/` with `bin/48k/` in both image paths.
+Skip this step if you use the prebuilt images. Install XMOS XTC 15.3.1, CMake 3.21+, Make, Git, Bash, `shasum` and `dfu-suffix` from dfu-util. If XTC is outside its default macOS location, set `XTC_ENV` to the path of `SetEnv.sh`.
 
-```sh
-xrun -l
-xrun bin/96k/16_Mic_Array.xe
-```
-
-**Factory flashing overwrites the existing firmware.** After verifying USB capture, use the following command only on the supported board with 4 MiB of flash. Power-cycle the board and verify that it boots without XTAG before using DFU.
+Run either command from the repository root.
 
 ```sh
-xflash --boot-partition-size 0x400000 --factory bin/96k/16_Mic_Array.xe
+SAMPLE_RATE=96000 ./build.sh
+SAMPLE_RATE=48000 ./build.sh
 ```
+
+[build.sh](build.sh) defaults to 48 kHz, fetches [pinned dependencies](deps.lock) and writes files to `bin/96k/` or `bin/48k/` without flashing the board. For USB updates from a local build, use `16_Mic_Array_upgrade.bin` from the target directory.
 
 ## How it works
 
@@ -93,9 +80,10 @@ The XU316 uses a 3.072 MHz clock to read 16 microphones over eight PDM data line
 
 - **Only two channels** — USB Full Speed exposes M01 and M02. Try a direct High Speed connection and check the cable and hub.
 - **Recording fails** — Close other recording apps. Verify the device number and fixed sample rate. On Linux, check that the capture interface lists 16 channels and `S32_LE` in `/proc/asound/card*/stream0`.
-- **DFU device mismatch** — Check the current VID:PID with `dfu-util -l` and select the matching file from the target directory. If the ID is missing from the table, stop and check the board and firmware version.
-- **XTAG detected but no device** — Check board power, J2 orientation, the 1.8 V reference and reset at TP8.
+- **Device missing after an update** — Check USB power, reconnect the array and run `dfu-util -l` again before retrying.
 
 ## License
 
-See the [XMOS Public Licence, Version 1](XMOS-LICENSE.rst) for the XMOS software used in this project.
+Original code and documentation in this repository are available under the [MIT License](LICENSE). Third-party components retain their own licenses.
+
+XMOS software and its derivatives are subject to the [XMOS Public Licence, Version 1](XMOS-LICENSE.rst). The XMOS source revisions used by the firmware are listed in [deps.lock](deps.lock). [build.sh](build.sh) retrieves them from [XMOS on GitHub](https://github.com/xmos) into `deps/`.

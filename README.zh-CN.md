@@ -10,54 +10,43 @@
 
 每版固件使用固定采样率。要切换采样率，请通过 USB 安装另一版固件。
 
-| 采样率 | USB 设备名称 | VID:PID | 构建输出目录 |
-| --- | --- | --- | --- |
-| 96 kHz | `16 Mic Array(96K)` | `2886:0201` | `bin/96k/` |
-| 48 kHz | `16 Mic Array(48K)` | `2886:0202` | `bin/48k/` |
+| 采样率 | USB 设备名称 | VID:PID | 构建输出目录 | DFU 升级 BIN |
+| --- | --- | --- | --- | --- |
+| 96 kHz | `16 Mic Array(96K)` | `2886:0201` | `bin/96k/` | [v0.0.3 · 64 KiB](firmwares/16_Mic_Array_96k_v0.0.3_upgrade.bin) |
+| 48 kHz | `16 Mic Array(48K)` | `2886:0202` | `bin/48k/` | [v0.0.3 · 64 KiB](firmwares/16_Mic_Array_48k_v0.0.3_upgrade.bin) |
+
+可用 `dfu-util` 0.11 直接写入[预编译升级镜像](firmwares/)。按**目标采样率**选择文件。工厂镜像 `16_Mic_Array.bin` 用于首次烧录，请勿通过 USB DFU 写入。
 
 ## 使用条件
 
-- **阵列** — 使用数据线将一块阵列连接到 USB 2.0 High Speed 端口。升级期间保持供电稳定。
-- **构建** — 需要 XMOS XTC 15.3.1、CMake 3.21+、Make、Git、Bash、`shasum` 和 dfu-util 附带的 `dfu-suffix`。如果 XTC 安装在 macOS 默认路径以外，请将 `XTC_ENV` 设为 `SetEnv.sh` 的路径。
-- **USB 升级** — 使用 `dfu-util` 0.11。阵列需从 Flash 启动并支持 USB 固件升级（DFU）。空板请参阅[使用 XTAG 首次安装](#使用-xtag-首次安装)。
+- **阵列** — 使用数据线将一块阵列连接到 USB 2.0 High Speed 端口。阵列需从 Flash 启动并支持 USB 固件升级（DFU）。
+- **USB 升级** — 需要 `dfu-util` 0.11 和 `shasum`。macOS 可用 `brew install dfu-util` 安装 DFU 工具。
 
 ## 快速开始
 
-### 1. 构建固件
+### 1. 检查阵列与固件
 
-在仓库根目录选择一条命令执行。如果固件包中已有对应采样率的构建产物，可直接进入第 2 步。
+关闭录音应用，在仓库根目录列出设备，并使用 [SHA256SUMS](firmwares/SHA256SUMS) 校验两个升级文件。
 
 ```sh
-SAMPLE_RATE=96000 ./build.sh
-SAMPLE_RATE=48000 ./build.sh
+dfu-util -l
+(cd firmwares && shasum -a 256 -c SHA256SUMS)
 ```
 
-[build.sh](build.sh) 默认构建 48 kHz 版。脚本按[锁定的版本](deps.lock)下载依赖，生成 XTAG 镜像（`.xe`）、Flash 镜像（`.bin`）、USB 升级包（`.dfu`）和校验文件，不会写入阵列。可选的 `test` 参数需要单独的本地测试套件。
+两个文件均显示 `OK` 且只检测到一块阵列时，记下设备**当前的 VID:PID**。如果标识与上表两项均不匹配，请先核实板卡和固件版本。
 
 ### 2. 通过 USB 升级
 
-关闭录音应用，运行 `dfu-util -l`，确认只检测到一块阵列，并记下设备**当前的 VID:PID**。请使用来源可信的固件。进入**目标采样率**对应的目录，写入前校验文件。
+例如，**从 48 kHz 切换到 96 kHz** 时，选择当前的 48 kHz 设备（`2886:0202`），写入 96 kHz 升级 BIN。升级和重启期间保持 USB 连接及供电稳定。
 
 ```sh
-cd bin/96k   # 目标为 48 kHz 时使用 bin/48k
-shasum -a 256 -c SHA256SUMS
-```
-
-确认所有文件均显示 `OK` 后，按下表选择文件。DFU 后缀中的设备标识必须与**升级前**的设备匹配。
-
-| 当前 VID:PID | 目标 96 kHz | 目标 48 kHz |
-| --- | --- | --- |
-| `2886:0201`（96 kHz） | `16_Mic_Array_upgrade.dfu` | `16_Mic_Array_from_96k.dfu` |
-| `2886:0202`（48 kHz） | `16_Mic_Array_from_48k.dfu` | `16_Mic_Array_upgrade.dfu` |
-
-例如，**从 48 kHz 切换到 96 kHz** 时，在 `bin/96k/` 中运行以下命令。其他组合请将 `-d` 后的两组标识都替换为当前 VID:PID，并使用表中对应的文件名。升级和重启期间保持 USB 连接。
-
-```sh
-dfu-util -d 2886:0202,2886:0202 -a 0 -E 3 -D 16_Mic_Array_from_48k.dfu -R
+dfu-util -d 2886:0202,2886:0202 -a 0 -E 3 -D firmwares/16_Mic_Array_96k_v0.0.3_upgrade.bin -R
 dfu-util -l
 ```
 
-确认输出中有 `ver=0003`，且 VID:PID 与目标版本一致。断电重启后再次检查。USB 升级只能使用 `.dfu` 文件。
+若阵列当前运行 96 kHz 版，请使用 `-d 2886:0201,2886:0201`。若目标为 48 kHz，请使用 `-D firmwares/16_Mic_Array_48k_v0.0.3_upgrade.bin`。重启后检查 `ver=0003` 和**目标版本**的 VID:PID。
+
+**BIN 和 DFU 有什么区别？** 原始升级 BIN 没有 [DFU 后缀](https://dfu-util.sourceforge.net/dfu-suffix.1.html)。使用这两个文件时，`dfu-util` 0.11 可能提示后缀签名无效，随后继续传输。构建脚本还会生成带 16 字节后缀的 `.dfu` 文件，供主机匹配设备并校验 CRC。例如，`bin/96k/16_Mic_Array_from_48k.dfu` 包含 96 kHz 升级镜像和当前 48 kHz 设备的标识。主机发送固件时会去掉这段后缀。
 
 ### 3. 录制 16 通道音频
 
@@ -67,20 +56,18 @@ dfu-util -l
 arecord -D hw:2,0 -f S32_LE -c 16 -r 96000 -d 10 -t wav sample.wav
 ```
 
-## 使用 XTAG 首次安装
+## 从源码构建
 
-按第 1 步准备好镜像，在仓库根目录执行以下命令。将 XTAG 接到 J2 的 **1.8 V xSYS2** 调试接口，USB 接到 J1。在 XTC 终端中先用 `xrun -l` 确认能识别 XU316，再将固件加载到 RAM 试运行。48 kHz 版请将下方两处镜像路径中的 `bin/96k/` 改为 `bin/48k/`。
+使用预编译镜像时可跳过此步骤。构建需要 XMOS XTC 15.3.1、CMake 3.21+、Make、Git、Bash、`shasum` 和 dfu-util 附带的 `dfu-suffix`。如果 XTC 安装在 macOS 默认路径以外，请将 `XTC_ENV` 设为 `SetEnv.sh` 的路径。
 
-```sh
-xrun -l
-xrun bin/96k/16_Mic_Array.xe
-```
-
-**工厂烧录会覆盖现有固件。** 确认 USB 录音正常，且目标是本项目支持的 4 MiB Flash 阵列板后，再执行以下命令。烧录后断电重启，确认脱离 XTAG 也能启动，再使用 DFU。
+在仓库根目录选择一条命令执行。
 
 ```sh
-xflash --boot-partition-size 0x400000 --factory bin/96k/16_Mic_Array.xe
+SAMPLE_RATE=96000 ./build.sh
+SAMPLE_RATE=48000 ./build.sh
 ```
+
+[build.sh](build.sh) 默认构建 48 kHz 版。脚本按[锁定的版本](deps.lock)下载依赖，将产物保存到 `bin/96k/` 或 `bin/48k/`，不会写入阵列。通过 USB 升级自行构建的固件时，请使用目标目录中的 `16_Mic_Array_upgrade.bin`。
 
 ## 工作原理
 
@@ -93,9 +80,10 @@ XU316 使用 3.072 MHz 的 PDM 时钟，通过 8 根数据线读取 16 个麦克
 
 - **只有两个通道** — USB Full Speed 模式只提供 M01 和 M02。请尝试直连 High Speed 端口，并检查线缆和集线器。
 - **录音失败** — 关闭其他录音应用，核对设备编号和固定采样率。Linux 可检查 `/proc/asound/card*/stream0` 中的录音接口是否列出 16 通道和 `S32_LE`。
-- **DFU 设备不匹配** — 用 `dfu-util -l` 核对当前 VID:PID，按表格从目标目录选择对应的文件。若标识不在表中，请先核实板卡和固件版本。
-- **能识别 XTAG，找不到芯片** — 检查板卡供电、J2 方向、1.8 V 参考电压和 TP8 复位信号。
+- **升级后找不到设备** — 检查 USB 供电，重新连接阵列并运行 `dfu-util -l`，确认设备状态后再决定是否重试。
 
 ## 许可
 
-本项目使用的 XMOS 软件许可条款见 [XMOS Public Licence, Version 1](XMOS-LICENSE.rst)。
+本仓库的原创代码和文档采用 [MIT 许可证](LICENSE)。第三方组件沿用各自的许可证。
+
+XMOS 软件及其衍生部分适用 [XMOS Public Licence, Version 1](XMOS-LICENSE.rst)。固件使用的 XMOS 源码版本见 [deps.lock](deps.lock)。[build.sh](build.sh) 会从 [XMOS 的 GitHub 仓库](https://github.com/xmos) 下载对应源码到 `deps/`。
